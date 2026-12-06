@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Cookieless",
-  "version": "0.6.0",
-  "description": "Quiet cookie banner handling for Chrome. Rejects supported banners, hides the rest, and sends support reports only when you choose.",
+  "version": "0.7.0",
+  "description": "Reject clear cookie dialogs without blocking page controls. Pause without reloading; hide-only mode remains optional.",
   "icons": {
     "16": "assets/brand/icons/icon-16.png",
     "32": "assets/brand/icons/icon-32.png",
@@ -58,7 +58,7 @@
     "rule_resources": [
       {
         "id": "consent_network",
-        "enabled": true,
+        "enabled": false,
         "path": "rules/consent-network.json"
       }
     ]

@@ -10,7 +10,8 @@
 #>
 
 param(
-  [string]$Root = "C:\ChromeExtension\apps\Cookieless"
+  [string]$Root = $PSScriptRoot,
+  [string]$ExpectedVersion = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -148,8 +149,11 @@ if ($manifest.name -ne "Cookieless") {
   $errors.Add("Manifest name must be Cookieless.")
 }
 
-if ($manifest.version -ne "0.5.0") {
-  $errors.Add("Manifest version must be 0.5.0 for this launch pass.")
+if ($manifest.version -notmatch '^\d+(\.\d+){0,3}$' -or @($manifest.version.Split('.') | Where-Object { [long]$_ -gt 65535 }).Count -gt 0 -or $manifest.version -match '^0(\.0)*$') {
+  $errors.Add("Manifest version must be a valid Chrome extension version.")
+}
+if ($ExpectedVersion -and $manifest.version -ne $ExpectedVersion) {
+  $errors.Add("Manifest version does not match the explicitly requested test version: $ExpectedVersion")
 }
 
 @("storage", "tabs", "activeTab", "declarativeNetRequest") | ForEach-Object {
@@ -243,9 +247,9 @@ Require-Text -Text $releasePrep -Needle "extension-upload" -Label "prepare-relea
 Require-Text -Text $releasePrep -Needle "listing-assets" -Label "prepare-release.ps1"
 Require-Text -Text $releasePrep -Needle 'Set-Content -LiteralPath $releaseNotePath' -Label "prepare-release.ps1"
 
-Require-Text -Text $releaseReadme -Needle "prepare-release.ps1" -Label "release/README.md"
+Require-Text -Text $releaseReadme -Needle "v0.7.0" -Label "release/README.md"
 Require-Text -Text $releaseReadme -Needle "extension-upload" -Label "release/README.md"
-Require-Text -Text $releaseReadme -Needle "listing-assets" -Label "release/README.md"
+Require-Text -Text $releaseReadme -Needle "STORE_LISTING.md" -Label "release/README.md"
 
 Require-Text -Text $listing -Needle "Broken-site reporting is optional and user-initiated" -Label "STORE_LISTING.md"
 Require-Text -Text $listing -Needle "current page URL" -Label "STORE_LISTING.md"

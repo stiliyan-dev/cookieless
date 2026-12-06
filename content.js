@@ -36,11 +36,22 @@
     processedElements: new WeakMap(),
     attemptCounts: new WeakMap(),
     initialized: false,
+    scanRunning: false,
+    tabPaused: false,
+    listenersInstalled: false,
     currentOutcome: fallbackOutcome(),
     currentDetection: null
   };
 
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message.type === "cookieless-pause" || message.type === "cookieless-resume") {
+      state.tabPaused = message.type === "cookieless-pause";
+      loadStorageState().then(() => {
+        if (state.pageEnabled) { installPageListeners(); state.initialized = true; resetCandidateTracking(); scheduleScan("resume", 30, true); }
+        sendResponse({ok:true,pageEnabled:state.pageEnabled});
+      });
+      return true;
+    }
     if (message.type === "cookieless-get-page-status") {
       sendResponse(buildPageStatus());
       return true;
@@ -110,8 +121,17 @@
 
   async function loadStorageState() {
     const storedState = await CookielessStorage.getState();
+    const tabPolicy = await chrome.runtime.sendMessage({type:"cookieless-tab-policy"}).catch(() => null);
+    if (state.mode !== storedState.mode) {
+      for (const action of [...state.actionStack].reverse()) {
+        restoreSnapshots(action.targetSnapshots);
+        restoreRootSnapshots(action.rootSnapshots);
+      }
+      state.actionStack = [];
+      resetCandidateTracking();
+    }
     state.mode = storedState.mode;
-    state.pageEnabled = CookielessStorage.isSiteEnabled(
+    state.pageEnabled = !state.tabPaused && tabPolicy?.enabled !== false && CookielessStorage.isSiteEnabled(
       state.hostname,
       storedState.siteOverrides
     );
@@ -120,6 +140,14 @@
     if (!state.pageEnabled) {
       removeEarlyHideStyle();
       disconnectObserver();
+      clearTimeout(state.scanTimer);
+      // Restore only this extension's own changes, newest action first.
+      for (const action of [...state.actionStack].reverse()) {
+        restoreSnapshots(action.targetSnapshots);
+        restoreRootSnapshots(action.rootSnapshots);
+      }
+      state.actionStack = [];
+      state.currentOutcome = fallbackOutcome();
     } else {
       ensureEarlyHideStyle();
       ensureObserver();
@@ -127,6 +155,8 @@
   }
 
   function installPageListeners() {
+    if (state.listenersInstalled) return;
+    state.listenersInstalled = true;
     window.addEventListener("load", () => scheduleScan("load", 10), true);
     window.addEventListener("pageshow", () => scheduleScan("pageshow", 10), true);
     window.addEventListener("popstate", () => scheduleScan("popstate", 80), true);
@@ -221,7 +251,7 @@
   }
 
   async function scanForConsent(reason, options) {
-    if (!state.pageEnabled || !document.documentElement) {
+    if (!state.pageEnabled || !document.documentElement || document.readyState === "loading" || state.scanRunning) {
       return;
     }
 
@@ -229,18 +259,18 @@
       return;
     }
 
-    const handledAdapter = await scanKnownAdapters(reason, options);
-
-    if (!handledAdapter) {
-      await scanGenericCandidates(reason, options);
-    }
+    state.scanRunning = true;
+    try {
+      const handledAdapter = await scanKnownAdapters(reason, options);
+      if (!handledAdapter && state.pageEnabled) await scanGenericCandidates(reason, options);
+    } finally { state.scanRunning = false; }
   }
 
   async function scanKnownAdapters(reason, options) {
     const adapters = CookielessRules.getAdaptersForHost(state.hostname);
 
     for (const adapter of adapters) {
-      const containers = queryElements(adapter.selectors.containers, { allowHidden: true });
+      const containers = queryElements(adapter.selectors.containers, { allowHidden: false }).filter(isConsentSurface);
 
       for (const container of dedupeNested(containers)) {
         if (!isCandidateUsable(container, options?.force)) {
@@ -270,12 +300,7 @@
           return true;
         }
 
-        hideConsentSurface(container, {
-          reason: `${adapter.id} fallback hide`,
-          cmpId: adapter.id,
-          confidence: adapter.confidence,
-          cleanup: adapter.cleanup
-        });
+        leaveUsable(container, `${adapter.id}: no completed reject flow; controls remain available.`);
         return true;
       }
     }
@@ -285,18 +310,15 @@
 
   async function tryRejectWithAdapter(adapter, container) {
     const directRejectButton =
-      queryFirst(adapter.selectors.rejectButtons, container, { allowHidden: true }) ||
-      queryFirst(adapter.selectors.rejectButtons, document, { allowHidden: true });
+      queryFirst(adapter.selectors.rejectButtons, container, { allowHidden: false });
 
     if (directRejectButton && isSafeRejectButton(directRejectButton)) {
-      performRejectAction(adapter, container, directRejectButton, "direct", adapter.confidence);
-      return true;
+      return await performRejectAction(adapter, container, directRejectButton, "direct", adapter.confidence);
     }
 
     const textRejectButton = findGenericRejectButton(container);
     if (textRejectButton && isSafeRejectButton(textRejectButton)) {
-      performRejectAction(adapter, container, textRejectButton, "text-match", adapter.confidence);
-      return true;
+      return await performRejectAction(adapter, container, textRejectButton, "text-match", adapter.confidence);
     }
 
     if (state.mode !== "strict_reject") {
@@ -304,8 +326,7 @@
     }
 
     const configureButton =
-      queryFirst(adapter.selectors.configureButtons, container, { allowHidden: true }) ||
-      queryFirst(adapter.selectors.configureButtons, document, { allowHidden: true });
+      queryFirst(adapter.selectors.configureButtons, container, { allowHidden: false });
 
     if (!configureButton) {
       return false;
@@ -313,11 +334,11 @@
 
     safeClick(configureButton);
     await wait(120);
+    if (!state.pageEnabled) return false;
 
-    const followUpReject = queryFirst(adapter.selectors.secondaryRejectButtons, document, { allowHidden: true });
+    const followUpReject = queryFirst(adapter.selectors.secondaryRejectButtons, container, { allowHidden: false });
     if (followUpReject && isSafeRejectButton(followUpReject)) {
-      performRejectAction(adapter, container, followUpReject, "strict-follow-up", adapter.confidence);
-      return true;
+      return await performRejectAction(adapter, container, followUpReject, "strict-follow-up", adapter.confidence);
     }
 
     return false;
@@ -328,7 +349,7 @@
       return;
     }
 
-    const candidates = queryElements(CookielessRules.genericContainerSelectors, { allowHidden: true })
+    const candidates = queryElements(CookielessRules.genericContainerSelectors, { allowHidden: false }).filter(isConsentSurface)
       .map((element) => ({
         element,
         score: CookielessRules.scoreConsentCandidate(element)
@@ -356,10 +377,10 @@
 
       if (
         rejectButton &&
-        state.mode === "strict_reject" &&
+        state.mode !== "visual_only" &&
         candidate.score.confidence >= 0.78
       ) {
-        performRejectAction(
+        await performRejectAction(
           { id: "generic", cleanup: { unlock: true, rootClasses: [], extraSelectors: [] } },
           candidate.element,
           rejectButton,
@@ -369,6 +390,10 @@
         return;
       }
 
+      if (state.mode !== "visual_only") {
+        leaveUsable(candidate.element, "No clear reject action; controls remain available.");
+        return;
+      }
       hideConsentSurface(candidate.element, {
         reason: `generic visual hide on ${reason}`,
         cmpId: "generic",
@@ -379,48 +404,51 @@
     }
   }
 
-  function performRejectAction(adapter, container, button, variant, confidence) {
-    const targets = collectHideTargets(container, adapter.cleanup);
-    const rootSnapshots = captureRootSnapshots();
-    const targetSnapshots = snapshotElements(targets);
-
+  async function performRejectAction(adapter, container, button, variant, confidence) {
+    if (!state.pageEnabled || !isSafeRejectButton(button)) return false;
     safeClick(button);
-    applyCleanup(adapter.cleanup);
-    hideSnapshots(targetSnapshots);
-
-    const detail = `${adapter.id} rejected via ${variant}.`;
-    const action = {
-      kind: "reject",
-      cmpId: adapter.id,
-      reason: detail,
-      targetSnapshots,
-      rootSnapshots,
-      createdAt: Date.now(),
-      reloadRecommended: true
-    };
-
-    state.actionStack.push(action);
+    const deadline = Date.now() + 1500;
+    while (state.pageEnabled && container.isConnected && isVisible(container) && Date.now() < deadline) {
+      await wait(60);
+    }
+    if (!state.pageEnabled) return false;
+    if (container.isConnected && isVisible(container)) {
+      leaveUsable(container, "The reject control did not close the consent dialog. Nothing was hidden.");
+      return false;
+    }
+    const detail = adapter.id + " rejected via " + variant + "; the site dismissed its dialog.";
     state.rejectedCount += 1;
-    state.currentOutcome = {
-      label: "Rejected",
-      detail,
-      source: adapter.id === "generic" ? "generic" : "cmp",
-      cmpId: adapter.id,
-      confidence
-    };
-    trimActionStack();
+    state.currentOutcome = {label:"Rejected",detail,source:adapter.id === "generic" ? "generic" : "cmp",cmpId:adapter.id,confidence};
+    sendRuntimeEvent({eventType:"reject",cmpId:adapter.id,summary:detail,outcomeLabel:"Rejected",outcomeDetail:detail,outcomeSource:state.currentOutcome.source,confidence});
+    log("reject",detail);
+    return true;
+  }
 
-    sendRuntimeEvent({
-      eventType: "reject",
-      cmpId: adapter.id,
-      summary: detail,
-      outcomeLabel: "Rejected",
-      outcomeDetail: detail,
-      outcomeSource: adapter.id === "generic" ? "generic" : "cmp",
-      confidence
-    });
+  function leaveUsable(container, detail) {
+    state.currentOutcome = {label:"Needs attention",detail,source:"none",cmpId:"",confidence:0};
+    log("needs-attention",detail);
+    sendRuntimeEvent({eventType:"attention",summary:detail,outcomeLabel:"Needs attention",outcomeDetail:detail,outcomeSource:"none",confidence:0});
+    if (Number(state.attemptCounts.get(container) || 0) < 2) {
+      state.processedElements.delete(container);
+      scheduleScan("bounded-retry", 750, false);
+    }
+  }
 
-    log("reject", detail);
+  function hasOtherDialog(container) {
+    return [...document.querySelectorAll("dialog[open], [role='dialog'][aria-modal='true']")].some(element =>
+      element !== container && !container.contains(element) && !element.contains(container) && isVisible(element));
+  }
+
+  function isConsentSurface(element) {
+    if (!(element instanceof HTMLElement) || !isVisible(element) ||
+        element === document.body || element === document.documentElement ||
+        element.matches("main, [role='main'], #app, #root") || element.querySelector("main, [role='main']")) return false;
+    const text = CookielessRules.normalizeText(element.innerText || element.textContent || "");
+    if (CookielessRules.hardBlockSignals.some(signal => text.includes(signal))) return false;
+    const style = window.getComputedStyle(element);
+    const looksLikeDialog = style.position === "fixed" || style.position === "sticky" ||
+      element.matches("dialog, [role='dialog']") || Boolean(element.closest("dialog, [role='dialog']")) || window !== window.top;
+    return looksLikeDialog && CookielessRules.cookieTextSignals.concat(CookielessRules.consentTextSignals).some(signal => text.includes(signal));
   }
 
   function hideConsentSurface(container, metadata) {
@@ -428,7 +456,7 @@
     const rootSnapshots = captureRootSnapshots();
     const targetSnapshots = snapshotElements(targets);
 
-    applyCleanup(metadata.cleanup);
+    applyCleanup(metadata.cleanup, rootSnapshots, container);
     hideSnapshots(targetSnapshots);
 
     const detail = metadata.reason || "Banner hidden.";
@@ -468,6 +496,7 @@
 
   function collectHideTargets(container, cleanup) {
     const targets = [container];
+    if (hasOtherDialog(container)) return targets;
 
     CookielessRules.overlaySelectors.forEach((selector) => {
       try {
@@ -490,7 +519,7 @@
     (cleanup?.extraSelectors || []).forEach((selector) => {
       try {
         document.querySelectorAll(selector).forEach((element) => {
-          if (!targets.includes(element)) {
+          if (isLikelyBackdrop(element) && !targets.includes(element)) {
             targets.push(element);
           }
         });
@@ -502,8 +531,8 @@
     return dedupeNested(targets.filter((element) => element instanceof HTMLElement));
   }
 
-  function applyCleanup(cleanup) {
-    if (!cleanup) {
+  function applyCleanup(cleanup, snapshots, container) {
+    if (!cleanup || hasOtherDialog(container)) {
       return;
     }
 
@@ -513,16 +542,14 @@
       });
     }
 
-    const classesToRemove = [...CookielessRules.lockClasses, ...(cleanup.rootClasses || [])];
+    const classesToRemove = cleanup.rootClasses || [];
     [document.documentElement, document.body].filter(Boolean).forEach((root) => {
       classesToRemove.forEach((className) => {
+        const snapshot = snapshots.find(entry => entry.element === root);
+        if (root.classList.contains(className)) snapshot?.removedClasses.push(className);
         root.classList.remove(className);
       });
       root.style.setProperty("overflow", "auto", "important");
-      root.style.removeProperty("pointer-events");
-      root.style.setProperty("filter", "none", "important");
-      root.style.setProperty("backdrop-filter", "none", "important");
-      root.style.setProperty("-webkit-backdrop-filter", "none", "important");
     });
   }
 
@@ -559,6 +586,9 @@
       .map((element) => ({
         element,
         className: element.className,
+        removedClasses: [],
+        overflowValue: element.style.getPropertyValue("overflow"),
+        overflowPriority: element.style.getPropertyPriority("overflow"),
         styleText: element.getAttribute("style"),
         unlocked: element.getAttribute("data-cookieless-unlocked")
       }));
@@ -600,12 +630,6 @@
         return;
       }
 
-      if (snapshot.styleText === null) {
-        element.removeAttribute("style");
-      } else {
-        element.setAttribute("style", snapshot.styleText);
-      }
-
       if (snapshot.ariaHidden === null) {
         element.removeAttribute("aria-hidden");
       } else {
@@ -637,12 +661,10 @@
         return;
       }
 
-      element.className = snapshot.className || "";
-
-      if (snapshot.styleText === null) {
-        element.removeAttribute("style");
-      } else {
-        element.setAttribute("style", snapshot.styleText);
+      for (const token of snapshot.removedClasses || []) element.classList.add(token);
+      if (element.style.getPropertyValue("overflow") === "auto" && element.style.getPropertyPriority("overflow") === "important") {
+        if (snapshot.overflowValue) element.style.setProperty("overflow",snapshot.overflowValue,snapshot.overflowPriority);
+        else element.style.removeProperty("overflow");
       }
 
       if (snapshot.unlocked === null) {
@@ -794,12 +816,8 @@
   }
 
   function isCandidateUsable(element, force) {
-    if (!(element instanceof HTMLElement)) {
+    if (!(element instanceof HTMLElement) || !element.isConnected || !isVisible(element)) {
       return false;
-    }
-
-    if (force) {
-      return true;
     }
 
     const seenCount = Number(state.processedElements.get(element) || 0);
@@ -810,7 +828,7 @@
     state.processedElements.set(element, seenCount + 1);
     const attempts = Number(state.attemptCounts.get(element) || 0) + 1;
     state.attemptCounts.set(element, attempts);
-    return attempts <= 3;
+    return attempts <= 2;
   }
 
   function resetCandidateTracking() {
@@ -833,6 +851,7 @@
   }
 
   function isSafeRejectButton(control) {
+    if (!(control instanceof HTMLElement) || !isVisible(control) || control.matches(":disabled, [aria-disabled='true']")) return false;
     const label = CookielessRules.extractControlText(control);
     return Boolean(label) && CookielessRules.isRejectText(label) && !CookielessRules.isAcceptText(label);
   }
@@ -842,16 +861,6 @@
       return;
     }
 
-    ["pointerdown", "mousedown", "pointerup", "mouseup"].forEach((eventName) => {
-      element.dispatchEvent(
-        new MouseEvent(eventName, {
-          bubbles: true,
-          cancelable: true,
-          view: window
-        })
-      );
-    });
-
     element.click();
   }
 
@@ -859,6 +868,8 @@
     if (!(element instanceof HTMLElement)) {
       return false;
     }
+    if (element.matches("main, [role='main'], #app, #root") || element.querySelector("main, [role='main'], input, textarea, select, button, a[href]") ||
+        CookielessRules.normalizeText(element.innerText || "").length > 80) return false;
 
     const rect = element.getBoundingClientRect();
     const style = window.getComputedStyle(element);

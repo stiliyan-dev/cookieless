@@ -11,6 +11,7 @@
 
 const CookielessRules = (() => {
   const cmpAdapters = [
+    createAdapter("sourcepoint_independent", [".message-column"], ["button.reject-all.sp_choice_type_13"], [], [], [], [], 0.98, ["cmpv2.independent.co.uk"]),
     createAdapter("onetrust", ["#onetrust-banner-sdk", "#onetrust-consent-sdk", "#onetrust-pc-sdk", ".ot-sdk-container"], ["#onetrust-reject-all-handler", "button[aria-label*='reject' i]", "button[id*='reject' i]"], ["#onetrust-pc-btn-handler"], ["#onetrust-reject-all-handler", ".save-preference-btn-handler"], ["ot-sdk-cookie-policy", "ot-sdk-show-settings"], [".onetrust-pc-dark-filter"], 0.98),
     createAdapter("cookiebot", ["#CybotCookiebotDialog", ".CybotCookiebotDialog", "#CybotCookiebotDialogBody"], ["#CybotCookiebotDialogBodyButtonDecline", "#CybotCookiebotDialogBodyLevelButtonLevelOptinDeclineAll"], ["#CybotCookiebotDialogBodyLevelButtonCustomize"], ["#CybotCookiebotDialogBodyLevelButtonLevelOptinDeclineAll"], ["CybotCookiebotDialogBodyOverflowHidden"], [], 0.97),
     createAdapter("trustarc", ["#trustarc-banner-wrapper", "#truste-consent-track", "#trustarcNoticeFrame", "[id*='trustarc' i]"], ["button[id*='reject' i]", "button[title*='reject' i]", "a[id*='reject' i]"], ["button[id*='preferences' i]", "button[id*='setting' i]"], ["button[id*='reject' i]"], ["truste_show_overlay"], [".truste_overlay"], 0.9),
@@ -86,6 +87,8 @@ const CookielessRules = (() => {
     "browser cookies",
     "reject optional",
     "essential only",
+    "essential cookies only",
+    "necessary cookies only",
     "store and/or access information on a device"
   ];
 
@@ -126,6 +129,8 @@ const CookielessRules = (() => {
     "continue without agreeing",
     "necessary only",
     "essential only",
+    "essential cookies only",
+    "necessary cookies only",
     "reject optional",
     "use necessary only"
   ];
@@ -350,7 +355,7 @@ const CookielessRules = (() => {
       reasons.push("iframe-context");
     }
 
-    if (document.documentElement.className.match(/modal|scroll|consent|privacy/i) || document.body.className.match(/modal|scroll|consent|privacy/i)) {
+    if (/modal|scroll|consent|privacy/i.test(String(document.documentElement?.className || "")) || /modal|scroll|consent|privacy/i.test(String(document.body?.className || ""))) {
       score += 1;
       reasons.push("scroll-lock");
     }
@@ -425,11 +430,8 @@ const CookielessRules = (() => {
   }
 
   function buildEarlyHideCss(mode) {
-    const includeGenericSelectors = mode === "strict_reject";
-    const selectors = includeGenericSelectors
-      ? [...new Set([...earlyHideSelectors, ...overlaySelectors])]
-      : [...new Set([...cmpAdapters.flatMap((adapter) => adapter.selectors.containers), ...overlaySelectors])];
-    return `${selectors.join(",\n")} { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }`;
+    // Never disable controls before the runtime verifies an actual consent surface.
+    return "";
   }
 
   function isRejectText(text) {

@@ -1,25 +1,18 @@
 name: Smoke
-
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
-
 jobs:
   smoke:
     runs-on: windows-latest
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Generate brand assets
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Recovery regressions
+        run: node --test tests/recovery.test.mjs
+      - name: Smoke gate
         shell: pwsh
-        run: powershell -ExecutionPolicy Bypass -File .\assets\generate-brand-assets.ps1
-        working-directory: apps/Cookieless
-
-      - name: Run smoke gate
-        shell: pwsh
-        run: powershell -ExecutionPolicy Bypass -File .\post-change-smoke.ps1
-        working-directory: apps/Cookieless
+        run: ./post-change-smoke.ps1 -Root $PWD -ExpectedVersion 0.7.0

@@ -82,6 +82,13 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.type === "cookieless-tab-policy") {
+    CookielessStorage.getState().then(state => sendResponse({
+      ok:true,
+      enabled:CookielessStorage.isSiteEnabled(CookielessPowerTools.getHostnameFromUrl(sender.tab?.url),state.siteOverrides)
+    }));
+    return true;
+  }
   const handlers = {
     getStatus: getStatusForActiveTab,
     setMode: () => setMode(message.mode),
@@ -147,17 +154,19 @@ async function toggleSiteForActiveTab(message) {
   await applyRuntimeState();
   await refreshBadgeForTab(tab);
 
-  if (tab?.id) {
-    await chrome.tabs.reload(tab.id);
-  }
+  const recovery = tab?.id
+    ? await chrome.tabs.sendMessage(tab.id, {type:nextEnabled ? "cookieless-resume" : "cookieless-pause"}).catch(() => null)
+    : null;
 
   return {
     ok: true,
     siteEnabled: nextEnabled,
-    reloading: true,
-    message: nextEnabled
-      ? "Cookieless is active on this site again. Reloading now."
-      : "Cookieless is paused on this site. Reloading without Cookieless handling."
+    reloading: false,
+    message: !recovery?.ok
+      ? "Site preference saved. This older tab may need one reload after you save your work."
+      : nextEnabled
+      ? "Cookieless is active on this site again. Your page was kept open."
+      : "Cookieless is paused on this site. Page controls were restored without reloading."
   };
 }
 
@@ -681,7 +690,8 @@ async function recordRuntimeEvent(message, sender) {
 
 async function syncRulesetState(mode) {
   const enabledRulesets = await chrome.declarativeNetRequest.getEnabledRulesets();
-  const shouldEnable = mode !== "visual_only";
+  // Blocking CMP scripts can prevent the site from ever completing its consent flow.
+  const shouldEnable = false;
   const isEnabled = enabledRulesets.includes(CookielessRules.dnrRulesetId);
 
   if (shouldEnable === isEnabled) {

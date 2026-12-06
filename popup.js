@@ -39,7 +39,7 @@ const REPORT_SUCCESS_STATES = new Set(["submitted", "duplicate"]);
 const REPORT_RECENT_WINDOW_MS = 30000;
 
 const modeDescriptions = {
-  balanced: "Calmer banner handling for everyday browsing.",
+  balanced: "Rejects clear cookie dialogs. If unsure, leaves page controls available.",
   visual_only: "Never clicks buttons. Only hides banners visually.",
   strict_reject: "Uses the most aggressive reject attempts when confidence is high."
 };
@@ -157,6 +157,7 @@ async function toggleSite() {
   }
 
   setStatus(response.message || "Cookieless updated this site.");
+  await refresh();
 }
 
 async function handleReportClick() {
@@ -241,10 +242,12 @@ function describeActivity(response) {
   }
 
   if (!response.siteEnabled) {
-    return "Cookieless is paused here. Reloading leaves this site completely alone.";
+    return "Cookieless is paused here. The page and unsaved work were kept open.";
   }
 
   switch (response.outcome?.label) {
+    case "Needs attention":
+      return "Could not complete a safe reject. The dialog was left usable for you.";
     case "Rejected":
       return "Rejected a supported banner on this page.";
     case "Hidden only":

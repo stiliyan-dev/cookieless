@@ -8,7 +8,7 @@ Quiet cookie banner handling for Chrome with optional broken-site reporting and 
 
 Cookieless makes cookie banners quieter without pretending to click "accept all."
 
-The extension starts with a local-first browsing approach: it blocks known consent resources when safe, rejects supported banners, and hides the rest visually so pages feel cleaner and faster to use. When a site misbehaves, the user can pause Cookieless on that site immediately from the popup and reload the page without Cookieless handling.
+Recommended mode uses supported native reject controls and waits for the website to dismiss its dialog. Uncertain or failed consent dialogs stay usable so you can choose manually. Consent scripts are allowed to load. Pause restores Cookieless-owned changes without automatically reloading the page or discarding drafts. Hide-only mode is an explicit visual option and does not record a consent choice.
 
 Cookieless is designed to feel simple in daily use. The popup keeps only the essentials: a clear browsing mode, a current-site status summary, a per-site pause or resume button, and a `Report broken site` action.
 
@@ -17,9 +17,9 @@ Broken-site reporting is optional and user-initiated. When the user chooses to r
 ## Feature Bullets
 
 - Quiet cookie handling by default
-- Rejects supported banners and hides the rest visually
+- Rejects supported dialogs and leaves uncertain controls usable
 - Never relies on auto-accept behavior
-- Per-site pause or resume with reload recovery
+- Per-site pause or resume without automatic reload
 - User-initiated broken-site reporting
 - No analytics and no remote rule feed in this build
 

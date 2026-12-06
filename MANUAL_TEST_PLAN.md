@@ -8,9 +8,9 @@
 4. Run each CMP fixture once in `balanced`.
 5. Re-run the same fixtures in `visual_only` and confirm no buttons are clicked.
 6. Run `unknown-custom.html` and `full-page-lock.html` in `strict_reject` and confirm the reject button is used only when the dialog is clearly cookie-related.
-7. Run `fides.html` in `balanced` and confirm the recognized CMP path finds the text-only `Reject all` button.
+7. Use the automated host-mapped Fides case to check its NYTimes-scoped adapter; a local file does not match that host restriction.
 8. Run `challenge-page.html` and confirm Cookieless does not hide or click anything.
-9. Run `accept-only-trap.html` and confirm the banner is hidden without clicking accept.
+9. Run `accept-only-trap.html` and confirm no accept control is clicked and the page is left usable.
 10. Run `negative-modal.html`, `belot-matchmaking.html`, and `no-consent.html` and confirm they remain untouched.
 
 ## Iframe And SPA Checks
@@ -35,7 +35,7 @@
 ## Site-State Harness Checks
 
 1. Run `powershell -ExecutionPolicy Bypass -File C:\ChromeExtension\apps\Cookieless\run-http-harness.ps1`.
-2. Open `http://127.0.0.1:8765/index.html`.
+2. Open `http://127.0.0.1:8770/index.html`.
 3. Test the session, persistent, rewrite, reload, storage-only, and mixed cases.
 4. If internal tooling is enabled for development, verify cookie and storage controls still work outside the consumer popup path.
 5. Confirm those actions are not visible in the main popup.
@@ -58,3 +58,7 @@ For each live site, check:
 - iframe cases report correctly
 - site-disable recovery works
 - user-initiated remote report submit works
+
+## Reliability pass
+
+Verify that failed reject controls remain visible, Pause preserves drafts without a navigation, changing out of Hide only restores native controls, and unrelated login dialogs and app layouts are untouched. The automated reporter uses a local fake service and does not create Supabase reports. Live Reddit was blocked by a verification challenge and the Yahoo consent root returned 404; those historic reports remain unverified.

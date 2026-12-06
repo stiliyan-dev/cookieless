@@ -1,8 +1,16 @@
+# Cookieless 0.7.0
+
+Recommended mode keeps uncertain dialogs usable. No CSS hides controls before detection, and consent scripts are not blocked automatically. A reject is counted only after the site dismisses its dialog. Pause restores extension-owned changes without reloading or discarding drafts, including cross-origin consent frames. Independent's observed essential-cookies control has a narrowly scoped adapter.
+
+Use the bundled TESTING.txt for isolated installation and user checks. Existing Chrome profiles and saved user data were not used by automated tests.
+
+---
+
 # Cookieless
 
 Cookieless is a Chrome Manifest V3 extension that makes cookie banners quieter without pretending to click "accept all."
 
-It rejects supported banners when the site exposes a clear reject path, hides the rest visually, and keeps the popup simple enough for normal users to understand at a glance.
+It uses clear native reject controls and leaves uncertain or failed dialogs usable. Visual hiding is limited to the explicit Hide only mode.
 
 ## What Users See
 
@@ -24,7 +32,7 @@ Browsing stays local by default. Reporting only happens when the user clicks the
 
 The engine storage values stay the same, but the popup labels are simpler:
 
-- `Recommended` (`balanced`): calmer banner handling for everyday browsing
+- `Recommended` (`balanced`): safe rejection with usable manual fallback
 - `Hide only` (`visual_only`): never clicks buttons and only removes banners visually
 - `Stronger reject` (`strict_reject`): uses more aggressive reject attempts when confidence is high
 
@@ -35,15 +43,15 @@ Fresh installs default to `Recommended`, while existing saved mode choices are p
 - If Cookieless rejects a supported banner, it tries to use the page's real reject or decline path.
 - If Cookieless only hides a banner, that does not mean all cookies were accepted. It means the banner UI was removed locally.
 - Generic fallback is intentionally conservative: it should act only on cookie-related UI, not ordinary site dialogs.
-- If a site breaks, pausing Cookieless on that site reloads the page without Cookieless handling.
+- Pausing restores Cookieless-owned changes without reloading. A tab still running an older content script may need one manual reload after you save its work.
 
 ## Current Build
 
 - local consent handling by default
-- packaged DNR rules for known consent resources
+- packaged DNR rules retained but disabled to avoid breaking site consent scripts
 - supported CMP adapters plus tighter cookie-only generic fallback
 - iframe-aware handling and reporting
-- per-site pause or resume with reload recovery
+- per-site pause or resume without automatic reload
 - user-initiated remote reporting through Supabase Edge Functions
 - public docs site and store asset pipeline
 - manual-zip release prep script
@@ -106,7 +114,7 @@ powershell -ExecutionPolicy Bypass -File C:\ChromeExtension\apps\Cookieless\run-
 Then open:
 
 ```text
-http://127.0.0.1:8765/index.html
+http://127.0.0.1:8770/index.html
 ```
 
 ## Generate Brand And Store Assets
@@ -158,6 +166,6 @@ powershell -ExecutionPolicy Bypass -File C:\ChromeExtension\apps\Cookieless\post
 
 - Cookie banner behavior still varies heavily across sites, especially in iframe-heavy or custom flows.
 - Some sites only reach a visual hide outcome, not a full reject outcome.
-- Some pages still need a reload after the banner disappears because the site waits for a consent flow to settle.
+- Some sites still require a manual consent choice. If an older tab needs a reload, save your work before reloading it.
 - Generic fallback is intentionally conservative now, so a few more banners may be missed in exchange for safer site behavior.
 - The public repo and GitHub Pages URLs currently assume `stiliyan-dev/cookieless`.

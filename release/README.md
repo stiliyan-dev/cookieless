@@ -1,20 +1,7 @@
-﻿# Cookieless Release Notes
+# Cookieless 0.7.0
 
-Run this command:
+GitHub release: https://github.com/stiliyan-dev/cookieless/releases/tag/v0.7.0
 
-powershell -ExecutionPolicy Bypass -File C:\ChromeExtension\apps\Cookieless\prepare-release.ps1
+Upload `Cookieless-0.7.0-extension-upload.zip` to the existing Chrome Web Store item `cfekahfdfcigboincmfjpdmllohnlalc`. The manifest is at the ZIP root. Use `assets/store/STORE_LISTING.md` for the updated description. GitHub publishing does not submit the package to Chrome Web Store review.
 
-Latest prepared release folder:
-
-- C:\ChromeExtension\release\Cookieless-0.5.0-store-upload-20260413-083053
-
-Inside that folder:
-
-- C:\ChromeExtension\release\Cookieless-0.5.0-store-upload-20260413-083053\Cookieless-0.5.0-extension-upload
-- C:\ChromeExtension\release\Cookieless-0.5.0-store-upload-20260413-083053\Cookieless-0.5.0-listing-assets
-
-Manual store submission flow:
-
-1. Zip Cookieless-0.5.0-extension-upload\ for the Chrome Web Store extension upload.
-2. Zip Cookieless-0.5.0-listing-assets\ if you want one shareable archive of the screenshots, listing copy, and docs.
-3. Use the files in docs\ for GitHub Pages publishing.
+Release validation: recovery regression tests, static smoke gate, and the isolated browser suite recorded in the release notes. Manual consent is still needed on some sites.

@@ -4,7 +4,7 @@
 
 1. Fresh installs default to `balanced`.
 2. Existing stored mode values are preserved after upgrade.
-3. `balanced` blocks known consent resources, rejects supported CMPs when safe, and otherwise hides likely cookie-related consent UI.
+3. `balanced` uses clear native reject controls, never blocks CMP scripts, and leaves uncertain dialogs usable.
 4. `visual_only` hides banners but never clicks a consent control.
 5. `strict_reject` uses supported CMP automation and may click a generic reject control only inside a high-confidence cookie-related dialog.
 
@@ -45,10 +45,10 @@
 ## Generic And Resilience Fixtures
 
 1. Delayed banner is handled after late insertion.
-2. Unknown custom banner is hidden in `balanced` and `visual_only`.
+2. Unknown custom banners use an explicit safe reject in `balanced`; uncertain dialogs remain usable. `visual_only` may hide verified consent surfaces.
 3. Unknown custom banner uses reject in `strict_reject` only when the dialog is clearly cookie-related.
 4. Full-page lock overlay unlocks the page after hide or reject.
-5. Accept-only trap is hidden without clicking accept.
+5. Accept-only traps remain usable; Cookieless never clicks accept.
 6. SPA navigation reinjection is handled after `pushState`.
 7. Iframe-hosted consent surfaces report the real parent-page context in the popup and debug report.
 8. Cross-origin non-consent iframes such as reCAPTCHA are ignored by the generic detector.
@@ -61,3 +61,7 @@
 4. Challenge-style pages remain untouched.
 5. `belot.bg` generic fallback is bypassed.
 6. The consumer popup exposes pause or resume as the only visible recovery action.
+
+## Reliability pass
+
+Verify that failed reject controls remain visible, Pause preserves drafts without a navigation, changing out of Hide only restores native controls, and unrelated login dialogs and app layouts are untouched. The automated reporter uses a local fake service and does not create Supabase reports. Live Reddit was blocked by a verification challenge and the Yahoo consent root returned 404; those historic reports remain unverified.
