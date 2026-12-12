@@ -206,11 +206,21 @@ h3 {
 }
 
 .shotCard {
+  margin: 0;
   overflow: hidden;
 }
 
 .shotCard--wide {
   grid-column: 1 / -1;
+}
+
+.shotCard a {
+  display: block;
+}
+
+.shotCard a:focus-visible {
+  outline: 3px solid #6d5032;
+  outline-offset: -3px;
 }
 
 .shotCard img {

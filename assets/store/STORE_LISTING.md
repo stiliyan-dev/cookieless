@@ -54,12 +54,10 @@ Suggested contact line:
 ## Asset Inventory
 
 - Icon set: `assets/brand/icons/`
-- Screenshots:
-  - `assets/store/screenshots/screenshot-01-popup-overview.png`
-  - `assets/store/screenshots/screenshot-02-quiet-handling.png`
-  - `assets/store/screenshots/screenshot-03-report-flow.png`
-  - `assets/store/screenshots/screenshot-04-site-pause.png`
-  - `assets/store/screenshots/screenshot-05-local-first.png`
+- Screenshots for the next listing update, in display order:
+  1. `docs/assets/screenshots/01-reject-cookie-banners.png`
+  2. `docs/assets/screenshots/02-pause-without-reloading.png`
+  3. `docs/assets/screenshots/03-optional-site-report.png`
 - Small promo: `assets/store/small-promo-440x280.png`
 - Marquee: `assets/store/marquee-1400x560.png`
 - Video thumbnail: `assets/store/video-thumbnail-1280x720.png`

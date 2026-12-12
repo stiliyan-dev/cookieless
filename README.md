@@ -148,7 +148,7 @@ You zip those two folders manually when you are ready.
 
 ## Public Site And Store Files
 
-- docs site: `docs/`
+- [Public site and screenshots](https://stiliyan-dev.github.io/cookieless/#screenshots) in `docs/`
 - store listing copy and checklist: `assets/store/`
 - publish guide: `GITHUB_PUBLISH.md`
 - release packaging notes: `release/README.md`
