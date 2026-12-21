@@ -176,6 +176,15 @@ h3 {
   padding-left: 22px;
 }
 
+.heroChecklist {
+  color: #654d32;
+  line-height: 1.65;
+}
+
+.heroChecklist li + li {
+  margin-top: 12px;
+}
+
 .featureGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

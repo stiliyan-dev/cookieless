@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cookieless</title>
+    <title>Cookieless – Auto-Reject Cookie Banners for Chrome</title>
     <meta
       name="description"
-      content="Quiet cookie banner handling for Chrome with optional user-initiated broken-site reporting and simple site controls."
+      content="Automatically reject optional cookies on supported sites. See what Cookieless did, pause it on any site, and keep banner detection on your device."
     />
     <link rel="icon" href="assets/brand/icon-128.png" />
     <link rel="stylesheet" href="styles.css" />
@@ -20,7 +20,7 @@
         <img src="assets/brand/logo-lockup.svg" alt="Cookieless" />
       </a>
       <nav class="topnav">
-        <a href="#features">Features</a>
+        <a href="#getting-started">How to use it</a>
         <a href="#screenshots">Screenshots</a>
         <a href="./privacy-policy.html">Privacy Policy</a>
         <a href="https://github.com/stiliyan-dev/cookieless/issues">Support</a>
@@ -30,61 +30,51 @@
     <main class="siteShell">
       <section class="hero">
         <div class="heroCopy">
-          <div class="eyebrow">Chrome extension | Quiet by default | Local-first</div>
-          <h1>Make cookie banners smaller, quieter, and safer for real sites.</h1>
+          <div class="eyebrow">Chrome extension</div>
+          <h1>Spend less time on cookie banners.</h1>
           <p class="heroLead">
-            Cookieless rejects supported banners, leaves uncertain controls usable, and sends broken-site
-            reports only when the user explicitly clicks the report action.
+            Cookieless automatically rejects optional cookies when it finds a supported reject button.
+            Open the toolbar popup to see what happened or pause it for the current site.
           </p>
           <div class="heroActions">
-            <a class="button button--primary" href="https://github.com/stiliyan-dev/cookieless/releases/latest">
-              View latest release
+            <a class="button button--primary" href="https://chromewebstore.google.com/detail/cookieless/cfekahfdfcigboincmfjpdmllohnlalc">
+              Get Cookieless for Chrome
             </a>
-            <a class="button button--secondary" href="./privacy-policy.html">Privacy Policy</a>
-            <a class="button button--ghost" href="https://github.com/stiliyan-dev/cookieless">
-              View source
-            </a>
+            <a class="button button--secondary" href="#screenshots">See it in action</a>
           </div>
         </div>
 
-        <div class="heroPanel">
-          <div class="heroPanel__eyebrow">Popup promise</div>
-          <h2>One clear status card. One pause button. One optional report action.</h2>
-          <p>
-            Cookieless keeps the toolbar popup simple so users do not need to choose between
-            troubleshooting actions they do not understand.
-          </p>
-          <ul class="heroChecklist">
-            <li>Recommended, Hide only, and Stronger reject modes</li>
-            <li>Per-site pause or resume for fast recovery</li>
-            <li>Reporting is optional and user-initiated</li>
-          </ul>
-        </div>
+        <section class="heroPanel" id="getting-started">
+          <h2>Get started</h2>
+          <ol class="heroChecklist">
+            <li>Install Cookieless from the Chrome Web Store.</li>
+            <li>Open Chrome’s Extensions menu and pin Cookieless for quick access.</li>
+            <li>Browse as usual with Recommended mode. Open the Cookieless popup to check the current site.</li>
+            <li>If a site behaves unexpectedly, choose <strong>Pause on this site</strong> in the popup.</li>
+          </ol>
+        </section>
       </section>
 
       <section class="featureGrid" id="features">
         <article class="featureCard">
-          <div class="featureCard__eyebrow">Quiet handling</div>
-          <h2>Reject supported banners. Keep sites usable.</h2>
+          <h2>Reject optional cookies</h2>
           <p>
-            Cookieless starts with the least disruptive path instead of pretending to accept
-            everything for the user.
+            Cookieless looks for a supported reject control on the site’s own consent dialog.
+            Banner support varies by site.
           </p>
         </article>
         <article class="featureCard">
-          <div class="featureCard__eyebrow">Fast recovery</div>
-          <h2>Pause any site in one click.</h2>
+          <h2>Control each site</h2>
           <p>
-            If a site breaks or feels off, the popup gives one obvious recovery control instead of
-            a wall of buttons.
+            Pause Cookieless on a site from the toolbar popup. Resume it there when you’re ready.
+            Hide only mode removes supported banners visually and leaves the site’s consent choice untouched.
           </p>
         </article>
         <article class="featureCard">
-          <div class="featureCard__eyebrow">Optional support reporting</div>
-          <h2>Report broken sites only when you choose.</h2>
+          <h2>Local banner detection</h2>
           <p>
-            The first report shows a disclosure, and submissions send only the current page URL and
-            diagnostic data needed for support triage.
+            Cookieless reads banner controls on your device. If you send an optional broken-site
+            report, it shares the current page URL and diagnostic details with support.
           </p>
         </article>
       </section>
@@ -92,12 +82,8 @@
       <section class="sectionBlock" id="screenshots">
         <div class="sectionHeader">
           <div>
-            <div class="eyebrow">Screenshots</div>
             <h2>Cookieless 0.7.1 in action</h2>
           </div>
-          <a class="textLink" href="https://github.com/stiliyan-dev/cookieless/releases/latest">
-            Latest release
-          </a>
         </div>
 
         <div class="shotGrid">
@@ -124,21 +110,11 @@
 
       <section class="sectionBlock sectionBlock--cta">
         <div>
-          <div class="eyebrow">Publish-ready URLs</div>
-          <h2>Use this site for the Chrome Web Store homepage and privacy policy.</h2>
-          <p>
-            Homepage URL:
-            <code>https://stiliyan-dev.github.io/cookieless/</code>
-          </p>
-          <p>
-            Privacy policy URL:
-            <code>https://stiliyan-dev.github.io/cookieless/privacy-policy.html</code>
-          </p>
+          <h2>Try Cookieless on the sites you visit every day.</h2>
         </div>
         <div class="ctaActions">
-          <a class="button button--primary" href="./privacy-policy.html">Open privacy policy</a>
-          <a class="button button--secondary" href="https://github.com/stiliyan-dev/cookieless">
-            Open GitHub repo
+          <a class="button button--primary" href="https://chromewebstore.google.com/detail/cookieless/cfekahfdfcigboincmfjpdmllohnlalc">
+            Get Cookieless for Chrome
           </a>
         </div>
       </section>

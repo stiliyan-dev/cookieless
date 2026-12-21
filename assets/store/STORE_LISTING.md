@@ -1,63 +1,47 @@
-# Cookieless Chrome Web Store Listing
+# Cookieless Chrome Web Store update
 
-## Short Description
+## Listing copy for 0.7.1
 
-Quiet cookie banner handling for Chrome with optional broken-site reporting and per-site pause.
+### Summary
 
-## Long Description
+Automatically rejects optional cookies on supported sites. See what happened and pause Cookieless whenever you need to.
 
-Cookieless makes cookie banners quieter without pretending to click "accept all."
+### Description
 
-Recommended mode uses supported native reject controls and waits for the website to dismiss its dialog. Uncertain or failed consent dialogs stay usable so you can choose manually. Consent scripts are allowed to load. Pause restores Cookieless-owned changes without automatically reloading the page or discarding drafts. Hide-only mode is an explicit visual option and does not record a consent choice.
+Spend less time dealing with cookie banners. Cookieless automatically chooses the website's reject option when it finds a supported control. Check the toolbar popup to see what happened on the current site.
 
-Cookieless is designed to feel simple in daily use. The popup keeps only the essentials: a clear browsing mode, a current-site status summary, a per-site pause or resume button, and a `Report broken site` action.
+**Get started**
 
-Broken-site reporting is optional and user-initiated. When the user chooses to report a site, Cookieless sends the current page URL and diagnostic info to support so the issue can be reviewed and fixed. Browsing behavior stays local by default.
+1. Add Cookieless to Chrome and pin it from Chrome's Extensions menu.
+2. Leave the browsing style on Recommended and browse as usual.
+3. Open Cookieless to check the current site's status. Choose Pause on this site if you want to handle its banner yourself.
 
-## Feature Bullets
+**Choose how banners are handled**
 
-- Quiet cookie handling by default
-- Rejects supported dialogs and leaves uncertain controls usable
-- Never relies on auto-accept behavior
-- Per-site pause or resume without automatic reload
-- User-initiated broken-site reporting
-- No analytics and no remote rule feed in this build
+- **Recommended** rejects supported cookie dialogs. When Cookieless is unsure, the dialog stays available for you to handle.
+- **Hide only** hides supported banners visually and leaves the site's consent choice untouched.
+- **Stronger reject** tries more supported rejection controls.
+- **Per-site pause** stops Cookieless on the current site without an automatic reload.
 
-## Mode Labels
+**Privacy and permissions**
 
-- `Recommended`: calmer banner handling for everyday browsing
-- `Hide only`: never clicks buttons and only removes banners visually
-- `Stronger reject`: uses more aggressive reject attempts when confidence is high
+Cookieless needs access to website pages to find cookie banners, including banners displayed inside embedded frames. Detection runs on your device. Cookieless has no account requirement or usage analytics.
 
-## Privacy Summary
+The optional Report broken site action sends the full current page address and diagnostic details to support. Diagnostics can include embedded frame addresses, browser and extension versions, and recent Cookieless activity on the site.
 
-- Browsing behavior stays local by default
-- No backend analytics
-- No account or sign-in flow for users
-- No remote config in this build
-- Broken-site reports are sent only when the user clicks the report button
-- Broken-site reports include the current page URL and diagnostic support data
+### Website and support
 
-## Support / Contact Text
+- Website — https://stiliyan-dev.github.io/cookieless/
+- Privacy policy — https://stiliyan-dev.github.io/cookieless/privacy-policy.html
+- Support — https://github.com/stiliyan-dev/cookieless/issues
 
-Support URL:
-`https://github.com/stiliyan-dev/cookieless/issues`
+## Publisher notes
 
-Suggested contact line:
-`For public support questions, release feedback, or curated engineering issues, use the GitHub Issues page at https://github.com/stiliyan-dev/cookieless/issues.`
-
-## Public Website URLs
-
-- Homepage: `https://stiliyan-dev.github.io/cookieless/`
-- Privacy policy: `https://stiliyan-dev.github.io/cookieless/privacy-policy.html`
-
-## Asset Inventory
-
-- Icon set: `assets/brand/icons/`
-- Screenshots for the next listing update, in display order:
-  1. `docs/assets/screenshots/01-reject-cookie-banners.png`
-  2. `docs/assets/screenshots/02-pause-without-reloading.png`
-  3. `docs/assets/screenshots/03-optional-site-report.png`
-- Small promo: `assets/store/small-promo-440x280.png`
-- Marquee: `assets/store/marquee-1400x560.png`
-- Video thumbnail: `assets/store/video-thumbnail-1280x720.png`
+- Keep the title and short summary aligned with the package currently selected in the dashboard. Chrome uses the package description as the Store summary. The proposed summary above is for the next package edit that changes the manifest.
+- Use the matching 0.7.1 screenshots in this order. The optional-report shot shows the real disclosure from the extension.
+  1. `01-reject-cookie-banners.png`
+  2. `02-pause-without-reloading.png`
+  3. `03-optional-site-report.png`
+- Pair the screenshots with the existing `small-promo-440x280.png` and `marquee-1400x560.png`.
+- Under Privacy practices, compare the selected data categories against the optional report payload. It includes the current page address, any frame addresses present in diagnostics, and extension activity used for troubleshooting. Review the dashboard definitions for **Web history** and **User activity**, then reconcile them against the exact release and deployed privacy policy.
+- Check the existing 0.7.1 review and publishing status before editing the Store listing. This copy and its screenshots describe 0.7.1 behavior.
