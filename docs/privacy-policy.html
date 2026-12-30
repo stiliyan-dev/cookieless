@@ -29,7 +29,7 @@
     <main class="policyShell">
       <section class="policyHero">
         <h1>Cookieless Privacy Policy</h1>
-        <p>Last updated December 21, 2026</p>
+        <p>Last updated December 30, 2026</p>
       </section>
 
       <section class="policyCard">
@@ -58,21 +58,23 @@
           <li>Per-site enabled or paused overrides</li>
           <li>Outcome summaries and simple lifetime stats</li>
           <li>Optional internal debugging and site-state data when those features are used</li>
-          <li>Whether the user has acknowledged the broken-site reporting disclosure</li>
+          <li>Legacy reporting acknowledgment and the latest report status</li>
         </ul>
       </section>
 
       <section class="policyCard">
         <h2>Broken-site reporting</h2>
         <p>
-          If you choose <strong>Report broken site</strong>, Cookieless sends the full current
-          page URL and hostname to support. Diagnostics can include embedded frame URLs, the
-          detected banner, your Cookieless mode and recent activity on the site, and browser and
-          extension versions. A full URL can include query parameters and fragments.
+          Starting with version 0.7.6, <strong>Report broken site</strong> displays the exact
+          minimal report and asks you to confirm each submission. It sends the website origin
+          (scheme, hostname and port, if present), browser major version, extension version,
+          mode, report timestamp, detected consent-provider identifiers, structured outcome and bounded event types
+          with applicable consent-frame origins. It does not send URL credentials, paths, query
+          parameters, fragments, cookie values, form contents, full user-agent strings or arbitrary
+          debug logs. Cancel sends nothing.
         </p>
         <p>
-          Cookieless sends this information when you choose to submit a report. Routine banner
-          detection runs locally.
+          Earlier installed versions may still transmit the full page or frame URL and debug details when a user chooses to submit a report. Until updated, report only pages you are comfortable sharing. Since December 30, 2026, the receiving application minimizes older-version payloads before database storage; reports stored before this change may still contain older URL details. Routine banner detection stays local.
         </p>
       </section>
 
@@ -87,7 +89,7 @@
           When a report is submitted, the receiving server may log standard HTTP request data,
           including the submitting IP address, as part of normal server-side infrastructure logging.
           Server-side logs are retained according to the default Supabase log retention policy.
-          Cookieless does not store IP addresses in the bug reports table directly.
+          Cookieless does not store IP addresses in the bug reports table directly. Reports are retained for support triage and engineering follow-up. Contact the developer through the store support channel to request access or deletion of a report. Do not post sensitive addresses or account information in public GitHub Issues.
         </p>
       </section>
 
@@ -97,7 +99,7 @@
           <li>It does not require an account.</li>
           <li>It does not use analytics in this build.</li>
           <li>It does not use a remote rule feed in this build.</li>
-          <li>It does not auto-send site reports without a user click.</li>
+          <li>It does not auto-send site reports without user action.</li>
           <li>It does not expose server-side secrets in the browser extension.</li>
         </ul>
       </section>
@@ -113,7 +115,8 @@
       </section>
 
       <section class="policyCard">
-        <h2>Changes to this policy</h2>
+        <h2>Limited Use and changes to this policy</h2>
+        <p>The use of information received from Google APIs adheres to the Chrome Web Store User Data Policy, including the Limited Use requirements. Support data is used only to provide and improve Cookieless.</p>
         <p>
           This policy may be updated if Cookieless changes how it handles storage, reporting,
           optional power tools, or website interaction. Material changes should be reflected in the
