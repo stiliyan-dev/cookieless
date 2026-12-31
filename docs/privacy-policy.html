@@ -29,7 +29,7 @@
     <main class="policyShell">
       <section class="policyHero">
         <h1>Cookieless Privacy Policy</h1>
-        <p>Last updated December 30, 2026</p>
+        <p>Last updated December 31, 2026</p>
       </section>
 
       <section class="policyCard">
@@ -65,13 +65,14 @@
       <section class="policyCard">
         <h2>Broken-site reporting</h2>
         <p>
-          Starting with version 0.7.6, <strong>Report broken site</strong> displays the exact
-          minimal report and asks you to confirm each submission. It sends the website origin
-          (scheme, hostname and port, if present), browser major version, extension version,
+          Starting with version 0.7.6, broken-site reports are minimized and require explicit confirmation.
+          Version 0.7.6 shows the exact report before confirmation. In version 0.7.7 and later,
+          <strong>Report broken site</strong> opens an inline disclosure with an optional, expandable exact-data preview. Only clicking <strong>Send report</strong> explicitly confirms and submits that specific report.
+          The report includes the website origin (scheme, hostname and port, if present), browser major version, extension version,
           mode, report timestamp, detected consent-provider identifiers, structured outcome and bounded event types
           with applicable consent-frame origins. It does not send URL credentials, paths, query
           parameters, fragments, cookie values, form contents, full user-agent strings or arbitrary
-          debug logs. Cancel sends nothing.
+          debug logs. Opening, expanding, canceling or dismissing the report sends nothing.
         </p>
         <p>
           Earlier installed versions may still transmit the full page or frame URL and debug details when a user chooses to submit a report. Until updated, report only pages you are comfortable sharing. Since December 30, 2026, the receiving application minimizes older-version payloads before database storage; reports stored before this change may still contain older URL details. Routine banner detection stays local.
